@@ -1,0 +1,27 @@
+<ul>
+  <% temas.forEach((tema) => { %>
+    <li>
+      <strong><%= tema.nome %></strong>
+
+      <form method="POST" action="/temas">
+        <input type="hidden" name="tema_pai_id" value="<%= tema.id %>">
+        <input name="nome" placeholder="Novo subtema" maxlength="100" required>
+        <button>Adicionar</button>
+      </form>
+
+      <form method="POST" action="/temas/<%= tema.id %>/editar">
+        <input name="nome" value="<%= tema.nome %>" maxlength="100" required>
+        <button>Renomear</button>
+      </form>
+
+      <form method="POST" action="/temas/<%= tema.id %>/excluir"
+            onsubmit="return confirm('Excluir o tema e tudo dentro dele?')">
+        <button>Excluir</button>
+      </form>
+
+      <% if (tema.filhos.length) { %>
+        <%- include('arvore', { temas: tema.filhos }) %>
+      <% } %>
+    </li>
+  <% }) %>
+</ul>
