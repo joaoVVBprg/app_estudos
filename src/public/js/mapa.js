@@ -29,19 +29,59 @@ function criar(tag, atributos) {
   return el;
 }
 
+function quebrarLinhas(texto) {
+  const medidor = criar("text", {});
+  svg.append(medidor);
+  const cabe = (s) => {
+    medidor.textContent = s;
+    return medidor.getComputedTextLength() <= 140;
+  };
+
+  const linhas = [];
+  let atual = "";
+
+  for (const palavra of texto.split(/\s+/)) {
+    const tentativa = atual ? `${atual} ${palavra}` : palavra;
+    if (cabe(tentativa)) {
+      atual = tentativa;
+      continue;
+    }
+    if (atual) linhas.push(atual);
+    atual = "";
+    // Palavra maior que a caixa é dividida letra por letra
+    for (const letra of palavra) {
+      if (atual && !cabe(atual + letra)) {
+        linhas.push(atual);
+        atual = "";
+      }
+      atual += letra;
+    }
+  }
+
+  if (atual) linhas.push(atual);
+  medidor.remove();
+  return linhas;
+}
+
 function desenhar() {
   svg.replaceChildren();
 
-  // Linhas primeiro, para ficarem atrás dos nós
+  // Calcula as linhas e a altura de cada nó
+  nos.forEach((no) => {
+    no.linhas = quebrarLinhas(no.texto);
+    no.altura = Math.max(40, no.linhas.length * 20 + 20);
+  });
+
+  // Conexões primeiro, para ficarem atrás dos nós
   nos.forEach((no) => {
     const pai = nos.find((n) => n.id === no.no_pai_id);
     if (!pai) return;
     svg.append(
       criar("line", {
         x1: pai.pos_x + 80,
-        y1: pai.pos_y + 20,
+        y1: pai.pos_y + pai.altura / 2,
         x2: no.pos_x + 80,
-        y2: no.pos_y + 20,
+        y2: no.pos_y + no.altura / 2,
         stroke: "#888",
         "stroke-width": 2,
       }),
@@ -56,7 +96,7 @@ function desenhar() {
     grupo.append(
       criar("rect", {
         width: 160,
-        height: 40,
+        height: no.altura,
         rx: 8,
         fill: "#fff",
         stroke: no.id === selecionado ? "#0d6efd" : "#555",
@@ -64,17 +104,13 @@ function desenhar() {
       }),
     );
 
-    const texto = criar("text", {
-      x: 80,
-      y: 25,
-      "text-anchor": "middle",
-      fill: "#000",
+    const texto = criar("text", { "text-anchor": "middle", fill: "#000" });
+    no.linhas.forEach((linha, i) => {
+      const trecho = criar("tspan", { x: 80, y: 25 + i * 20 });
+      trecho.textContent = linha;
+      texto.append(trecho);
     });
-    texto.textContent =
-      no.texto.length > 18 ? `${no.texto.slice(0, 18)}…` : no.texto;
-    const dica = criar("title", {});
-    dica.textContent = no.texto;
-    grupo.append(texto, dica);
+    grupo.append(texto);
 
     grupo.addEventListener("pointerdown", (e) => {
       selecionado = no.id;
@@ -127,14 +163,18 @@ document.querySelector("#novo").addEventListener("click", async () => {
   const texto = prompt("Texto do nó:");
   if (!texto?.trim()) return;
   const pai = nos.find((n) => n.id === selecionado);
-  const irmaos = nos.filter(
-    (n) => n.no_pai_id === (pai ? pai.id : null),
-  ).length;
+  const irmaos = nos.filter((n) => n.no_pai_id === (pai ? pai.id : null));
+  const y = irmaos.length
+    ? Math.max(...irmaos.map((n) => n.pos_y + n.altura)) + 20
+    : pai
+      ? pai.pos_y
+      : 40;
+
   await api(base, "POST", {
     texto,
     no_pai_id: pai?.id,
     pos_x: pai ? pai.pos_x + 220 : 40,
-    pos_y: (pai ? pai.pos_y : 40) + irmaos * 60,
+    pos_y: y,
   });
   await carregar();
 });
