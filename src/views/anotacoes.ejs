@@ -1,0 +1,22 @@
+<h1><%= tema.nome %></h1>
+<a href="/temas">Voltar aos temas</a>
+
+<h2>Nova anotação</h2>
+<form method="POST" action="/anotacoes/tema/<%= tema.id %>">
+  <p><input name="titulo" placeholder="Título" maxlength="150" required></p>
+  <p><textarea name="conteudo" rows="8" cols="60" maxlength="10000"></textarea></p>
+  <button>Salvar</button>
+</form>
+
+<h2>Anotações</h2>
+<% if (!anotacoes.length) { %>
+  <p>Nenhuma anotação ainda.</p>
+<% } %>
+<ul>
+  <% anotacoes.forEach((a) => { %>
+    <li>
+      <a href="/anotacoes/<%= a.id %>"><%= a.titulo %></a>
+      <small><%= a.atualizado_em.toLocaleString('pt-BR') %></small>
+    </li>
+  <% }) %>
+</ul>

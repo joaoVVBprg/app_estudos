@@ -5,6 +5,7 @@ const session = require("express-session");
 const authRoutes = require("./routes/auth");
 const temasRoutes = require("./routes/temas");
 const exigirLogin = require("./middlewares/auth");
+const anotacoesRoutes = require("./routes/anotacoes");
 
 const app = express();
 app.set("view engine", "ejs");
@@ -21,6 +22,7 @@ app.use(
 
 app.use(authRoutes);
 app.use("/temas", exigirLogin, temasRoutes);
+app.use("/anotacoes", exigirLogin, anotacoesRoutes);
 
 app.get("/", (req, res) => {
   if (!req.session.usuario) return res.redirect("/login");
