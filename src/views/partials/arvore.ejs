@@ -3,6 +3,7 @@
     <li>
       <strong><%= tema.nome %></strong>
       <a href="/anotacoes/tema/<%= tema.id %>">Anotações</a>
+      <a href="/mapa/<%= tema.id %>">Mapa mental</a>
 
       <form method="POST" action="/temas">
         <input type="hidden" name="tema_pai_id" value="<%= tema.id %>">

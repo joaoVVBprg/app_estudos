@@ -1,0 +1,18 @@
+<h1>Mapa mental: <%= tema.nome %></h1>
+<a href="/temas">Voltar aos temas</a>
+
+<p>
+  <button id="novo">Novo nó</button>
+  <button id="renomear">Renomear</button>
+  <button id="excluir">Excluir</button>
+</p>
+<p>
+  Clique em um nó para selecionar e arraste para mover. Clique no fundo para
+  desmarcar.
+</p>
+
+<div style="overflow: auto; height: 70vh; border: 1px solid #999">
+  <svg id="mapa" data-tema="<%= tema.id %>" width="2000" height="1200"></svg>
+</div>
+
+<script src="/js/mapa.js"></script>
