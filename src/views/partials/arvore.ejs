@@ -1,28 +1,31 @@
-<ul>
+<ul class="list-unstyled">
   <% temas.forEach((tema) => { %>
-    <li>
-      <strong><%= tema.nome %></strong>
-      <a href="/anotacoes/tema/<%= tema.id %>">Anotações</a>
-      <a href="/mapa/<%= tema.id %>">Mapa mental</a>
-
-      <form method="POST" action="/temas">
-        <input type="hidden" name="tema_pai_id" value="<%= tema.id %>">
-        <input name="nome" placeholder="Novo subtema" maxlength="100" required>
-        <button>Adicionar</button>
-      </form>
-
-      <form method="POST" action="/temas/<%= tema.id %>/editar">
-        <input name="nome" value="<%= tema.nome %>" maxlength="100" required>
-        <button>Renomear</button>
-      </form>
-
-      <form method="POST" action="/temas/<%= tema.id %>/excluir"
-            onsubmit="return confirm('Excluir o tema e tudo dentro dele?')">
-        <button>Excluir</button>
-      </form>
-
+    <li class="mb-2">
+      <div class="card card-body py-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <strong class="me-auto"><%= tema.nome %></strong>
+          <a class="btn btn-sm btn-outline-primary" href="/anotacoes/tema/<%= tema.id %>">Anotações</a>
+          <a class="btn btn-sm btn-outline-success" href="/mapa/<%= tema.id %>">Mapa mental</a>
+          <form method="POST" action="/temas/<%= tema.id %>/excluir"
+                onsubmit="return confirm('Excluir o tema e tudo dentro dele?')">
+            <button class="btn btn-sm btn-outline-danger">Excluir</button>
+          </form>
+        </div>
+        <details class="mt-2">
+          <summary class="small text-muted">Editar ou adicionar subtema</summary>
+          <form class="input-group input-group-sm mt-2" method="POST" action="/temas">
+            <input type="hidden" name="tema_pai_id" value="<%= tema.id %>">
+            <input class="form-control" name="nome" placeholder="Novo subtema" maxlength="100" required>
+            <button class="btn btn-primary">Adicionar</button>
+          </form>
+          <form class="input-group input-group-sm mt-2" method="POST" action="/temas/<%= tema.id %>/editar">
+            <input class="form-control" name="nome" value="<%= tema.nome %>" maxlength="100" required>
+            <button class="btn btn-secondary">Renomear</button>
+          </form>
+        </details>
+      </div>
       <% if (tema.filhos.length) { %>
-        <%- include('arvore', { temas: tema.filhos }) %>
+        <div class="ms-4 mt-2"><%- include('arvore', { temas: tema.filhos }) %></div>
       <% } %>
     </li>
   <% }) %>

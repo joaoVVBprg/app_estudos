@@ -22,6 +22,10 @@ app.use(
     cookie: { httpOnly: true, sameSite: "lax", maxAge: 1000 * 60 * 60 * 2 },
   }),
 );
+app.use((req, res, next) => {
+  res.locals.usuario = req.session.usuario || null;
+  next();
+});
 
 app.use(authRoutes);
 app.use("/temas", exigirLogin, temasRoutes);

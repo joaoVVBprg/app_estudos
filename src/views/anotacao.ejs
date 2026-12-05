@@ -1,26 +1,32 @@
-<a href="/anotacoes/tema/<%= anotacao.tema_id %>">Voltar</a>
-
-<form method="POST" action="/anotacoes/<%= anotacao.id %>">
-  <p>
-    <input
-      name="titulo"
-      value="<%= anotacao.titulo %>"
-      maxlength="150"
-      required
-    />
-  </p>
-  <p>
-    <textarea name="conteudo" rows="15" cols="80" maxlength="10000">
+<%- include('partials/topo') %>
+<a href="/anotacoes/tema/<%= anotacao.tema_id %>">← Voltar</a>
+<form
+  class="card card-body my-3"
+  method="POST"
+  action="/anotacoes/<%= anotacao.id %>"
+>
+  <input
+    class="form-control mb-2"
+    name="titulo"
+    value="<%= anotacao.titulo %>"
+    maxlength="150"
+    required
+  />
+  <textarea
+    class="form-control mb-2"
+    name="conteudo"
+    rows="15"
+    maxlength="10000"
+  >
 <%= anotacao.conteudo %></textarea
-    >
-  </p>
-  <button>Salvar alterações</button>
+  >
+  <button class="btn btn-primary align-self-start">Salvar alterações</button>
 </form>
-
 <form
   method="POST"
   action="/anotacoes/<%= anotacao.id %>/excluir"
   onsubmit="return confirm('Excluir esta anotação?');"
 >
-  <button>Excluir</button>
+  <button class="btn btn-outline-danger">Excluir</button>
 </form>
+<%- include('partials/rodape') %>

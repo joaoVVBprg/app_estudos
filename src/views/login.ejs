@@ -1,8 +1,14 @@
-<h1>Entrar</h1>
-<% if (erro) { %><p><%= erro %></p><% } %>
-<form method="POST" action="/login">
-  <input name="email" type="email" placeholder="E-mail" required>
-  <input name="senha" type="password" placeholder="Senha" required>
-  <button>Entrar</button>
-</form>
-<a href="/cadastro">Criar conta</a>
+<%- include('partials/topo') %>
+<div class="card shadow-sm mx-auto" style="max-width:400px">
+  <div class="card-body">
+    <h1 class="h4 mb-3">Entrar</h1>
+    <% if (erro) { %><div class="alert alert-danger"><%= erro %></div><% } %>
+    <form method="POST" action="/login">
+      <input class="form-control mb-2" name="email" type="email" placeholder="E-mail" required>
+      <input class="form-control mb-3" name="senha" type="password" placeholder="Senha" required>
+      <button class="btn btn-primary w-100">Entrar</button>
+    </form>
+    <a class="d-block text-center mt-3" href="/cadastro">Criar conta</a>
+  </div>
+</div>
+<%- include('partials/rodape') %>

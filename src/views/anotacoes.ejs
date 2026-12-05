@@ -1,22 +1,23 @@
-<h1><%= tema.nome %></h1>
-<a href="/temas">Voltar aos temas</a>
+<%- include('partials/topo') %>
+<a href="/temas">← Voltar aos temas</a>
+<h1 class="h3 my-3"><%= tema.nome %></h1>
 
-<h2>Nova anotação</h2>
-<form method="POST" action="/anotacoes/tema/<%= tema.id %>">
-  <p><input name="titulo" placeholder="Título" maxlength="150" required></p>
-  <p><textarea name="conteudo" rows="8" cols="60" maxlength="10000"></textarea></p>
-  <button>Salvar</button>
+<form class="card card-body mb-4" method="POST" action="/anotacoes/tema/<%= tema.id %>">
+  <input class="form-control mb-2" name="titulo" placeholder="Título" maxlength="150" required>
+  <textarea class="form-control mb-2" name="conteudo" rows="6" maxlength="10000"></textarea>
+  <button class="btn btn-primary align-self-start">Salvar</button>
 </form>
 
-<h2>Anotações</h2>
 <% if (!anotacoes.length) { %>
-  <p>Nenhuma anotação ainda.</p>
+  <p class="text-muted">Nenhuma anotação ainda.</p>
 <% } %>
-<ul>
+<div class="list-group">
   <% anotacoes.forEach((a) => { %>
-    <li>
-      <a href="/anotacoes/<%= a.id %>"><%= a.titulo %></a>
-      <small><%= a.atualizado_em.toLocaleString('pt-BR') %></small>
-    </li>
+    <a class="list-group-item list-group-item-action d-flex justify-content-between"
+       href="/anotacoes/<%= a.id %>">
+      <span><%= a.titulo %></span>
+      <small class="text-muted"><%= a.atualizado_em.toLocaleString('pt-BR') %></small>
+    </a>
   <% }) %>
-</ul>
+</div>
+<%- include('partials/rodape') %>

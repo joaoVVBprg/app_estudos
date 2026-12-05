@@ -1,5 +1,7 @@
-<h1>Olá, <%= usuario.nome %>!</h1>
-<form method="POST" action="/logout">
-  <a href="/temas">Meus temas</a>
-  <button>Sair</button>
-</form>
+<%- include('partials/topo') %>
+<div class="p-5 bg-white rounded shadow-sm text-center">
+  <h1>Olá, <%= usuario.nome %>!</h1>
+  <p class="text-muted">O que vamos estudar hoje?</p>
+  <a class="btn btn-primary" href="/temas">Meus temas</a>
+</div>
+<%- include('partials/rodape') %>

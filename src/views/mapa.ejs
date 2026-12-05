@@ -1,18 +1,20 @@
-<h1>Mapa mental: <%= tema.nome %></h1>
-<a href="/temas">Voltar aos temas</a>
+<%- include('partials/topo') %>
+<a href="/temas">← Voltar aos temas</a>
+<h1 class="h3 my-3">Mapa mental: <%= tema.nome %></h1>
 
-<p>
-  <button id="novo">Novo nó</button>
-  <button id="renomear">Renomear</button>
-  <button id="excluir">Excluir</button>
-</p>
-<p>
+<div class="d-flex gap-2 mb-2">
+  <button class="btn btn-primary" id="novo">Novo nó</button>
+  <button class="btn btn-secondary" id="renomear">Renomear</button>
+  <button class="btn btn-outline-danger" id="excluir">Excluir</button>
+</div>
+<p class="small text-muted">
   Clique em um nó para selecionar e arraste para mover. Clique no fundo para
   desmarcar.
 </p>
 
-<div style="overflow: auto; height: 70vh; border: 1px solid #999">
+<div class="bg-white border rounded overflow-auto" style="height: 70vh">
   <svg id="mapa" data-tema="<%= tema.id %>" width="2000" height="1600"></svg>
 </div>
 
 <script src="/js/mapa.js"></script>
+<%- include('partials/rodape') %>

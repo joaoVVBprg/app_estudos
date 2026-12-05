@@ -1,9 +1,8 @@
-<h1>Meus temas</h1>
-<a href="/">Voltar</a>
-
-<form method="POST" action="/temas">
-  <input name="nome" placeholder="Novo tema" maxlength="100" required>
-  <button>Criar</button>
+<%- include('partials/topo') %>
+<h1 class="h3 mb-3">Meus temas</h1>
+<form class="input-group mb-4" method="POST" action="/temas">
+  <input class="form-control" name="nome" placeholder="Novo tema" maxlength="100" required>
+  <button class="btn btn-primary">Criar</button>
 </form>
-
 <%- include('partials/arvore', { temas: arvore }) %>
+<%- include('partials/rodape') %>
