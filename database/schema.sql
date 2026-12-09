@@ -31,6 +31,9 @@ CREATE TABLE nos_mapa (
   texto VARCHAR(150) NOT NULL,
   pos_x INT DEFAULT 0,
   pos_y INT DEFAULT 0,
+  cor VARCHAR(7) NOT NULL DEFAULT '#ffffff',
   FOREIGN KEY (tema_id) REFERENCES temas(id) ON DELETE CASCADE,
   FOREIGN KEY (no_pai_id) REFERENCES nos_mapa(id) ON DELETE CASCADE
 );
+
+-- A tabela de sessões ("sessions") é criada sozinha pelo servidor.

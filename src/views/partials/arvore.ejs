@@ -1,31 +1,51 @@
-<ul class="list-unstyled">
+<ul class="list-unstyled arvore">
   <% temas.forEach((tema) => { %>
     <li class="mb-2">
-      <div class="card card-body py-2">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <strong class="me-auto"><%= tema.nome %></strong>
-          <a class="btn btn-sm btn-outline-primary" href="/anotacoes/tema/<%= tema.id %>">Anotações</a>
-          <a class="btn btn-sm btn-outline-success" href="/mapa/<%= tema.id %>">Mapa mental</a>
-          <form method="POST" action="/temas/<%= tema.id %>/excluir"
-                onsubmit="return confirm('Excluir o tema e tudo dentro dele?')">
-            <button class="btn btn-sm btn-outline-danger">Excluir</button>
-          </form>
+      <div class="card">
+        <div class="card-body py-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <strong class="me-auto"><%= tema.nome %></strong>
+            <a class="btn btn-sm btn-outline-primary" href="/anotacoes/tema/<%= tema.id %>">Anotações</a>
+            <a class="btn btn-sm btn-outline-success" href="/mapa/<%= tema.id %>">Mapa mental</a>
+            <form method="POST" action="/temas/<%= tema.id %>/excluir" data-confirmar="Excluir o tema e tudo que existe dentro dele?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm btn-outline-danger">Excluir</button>
+            </form>
+          </div>
+
+          <details class="mt-2">
+            <summary class="small text-muted">Editar, mover ou adicionar subtema</summary>
+
+            <form class="input-group input-group-sm mt-2" method="POST" action="/temas">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="tema_pai_id" value="<%= tema.id %>">
+              <input class="form-control" name="nome" placeholder="Novo subtema" maxlength="100" required>
+              <button class="btn btn-primary">Adicionar</button>
+            </form>
+
+            <form class="input-group input-group-sm mt-2" method="POST" action="/temas/<%= tema.id %>/editar">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input class="form-control" name="nome" value="<%= tema.nome %>" maxlength="100" required>
+              <button class="btn btn-secondary">Renomear</button>
+            </form>
+
+            <form class="input-group input-group-sm mt-2" method="POST" action="/temas/<%= tema.id %>/mover">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <select class="form-select" name="tema_pai_id" aria-label="Mover para">
+                <option value="">(Tema principal)</option>
+                <% lista.forEach((opcao) => {
+                     if (opcao.id === tema.id || tema.descendentes.includes(opcao.id)) return; %>
+                  <option value="<%= opcao.id %>" <%= opcao.id === tema.tema_pai_id ? 'selected' : '' %>><%= '— '.repeat(opcao.nivel) + opcao.nome %></option>
+                <% }) %>
+              </select>
+              <button class="btn btn-secondary">Mover</button>
+            </form>
+          </details>
         </div>
-        <details class="mt-2">
-          <summary class="small text-muted">Editar ou adicionar subtema</summary>
-          <form class="input-group input-group-sm mt-2" method="POST" action="/temas">
-            <input type="hidden" name="tema_pai_id" value="<%= tema.id %>">
-            <input class="form-control" name="nome" placeholder="Novo subtema" maxlength="100" required>
-            <button class="btn btn-primary">Adicionar</button>
-          </form>
-          <form class="input-group input-group-sm mt-2" method="POST" action="/temas/<%= tema.id %>/editar">
-            <input class="form-control" name="nome" value="<%= tema.nome %>" maxlength="100" required>
-            <button class="btn btn-secondary">Renomear</button>
-          </form>
-        </details>
       </div>
+
       <% if (tema.filhos.length) { %>
-        <div class="ms-4 mt-2"><%- include('arvore', { temas: tema.filhos }) %></div>
+        <div class="arvore-filhos mt-2"><%- include('arvore', { temas: tema.filhos }) %></div>
       <% } %>
     </li>
   <% }) %>

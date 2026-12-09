@@ -1,0 +1,36 @@
+<%- include('partials/topo', { titulo: 'Busca' }) %>
+<h1 class="h3 mb-3">Busca</h1>
+
+<form class="input-group mb-4" method="GET" action="/busca">
+  <input class="form-control" type="search" name="q" value="<%= q %>" placeholder="Buscar em temas e anotações" maxlength="100" required>
+  <button class="btn btn-primary">Buscar</button>
+</form>
+
+<% if (q && !temas.length && !anotacoes.length) { %>
+  <p class="text-muted">Nada encontrado para "<%= q %>".</p>
+<% } %>
+
+<% if (temas.length) { %>
+  <h2 class="h5">Temas</h2>
+  <div class="list-group mb-4">
+    <% temas.forEach((t) => { %>
+      <a class="list-group-item list-group-item-action" href="/anotacoes/tema/<%= t.id %>"><%= t.nome %></a>
+    <% }) %>
+  </div>
+<% } %>
+
+<% if (anotacoes.length) { %>
+  <h2 class="h5">Anotações</h2>
+  <div class="list-group">
+    <% anotacoes.forEach((a) => { %>
+      <a class="list-group-item list-group-item-action" href="/anotacoes/<%= a.id %>">
+        <div class="d-flex justify-content-between gap-3">
+          <strong><%= a.titulo %></strong>
+          <small class="text-muted"><%= a.tema_nome %></small>
+        </div>
+        <small class="text-muted"><%= a.trecho %></small>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('partials/rodape') %>

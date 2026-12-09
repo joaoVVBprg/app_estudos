@@ -1,21 +1,28 @@
 {
   "name": "app-estudos",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "App de estudos com temas, anotações em Markdown e mapa mental",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "bootstrap": "^5.3.9",
     "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
-    "mysql2": "^3.26.1"
+    "helmet": "^8.3.1",
+    "marked": "^18.4.1",
+    "mysql2": "^3.26.1",
+    "sanitize-html": "^2.18.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
   }
 }

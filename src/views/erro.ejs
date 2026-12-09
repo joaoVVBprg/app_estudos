@@ -1,0 +1,7 @@
+<%- include('partials/topo', { titulo: 'Erro ' + codigo }) %>
+<div class="text-center py-5">
+  <p class="display-3 fw-bold mb-2"><%= codigo %></p>
+  <p class="lead mb-4"><%= mensagem %></p>
+  <a class="btn btn-primary" href="/">Voltar ao início</a>
+</div>
+<%- include('partials/rodape') %>

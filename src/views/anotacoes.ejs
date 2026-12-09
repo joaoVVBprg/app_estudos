@@ -1,22 +1,22 @@
-<%- include('partials/topo') %>
+<%- include('partials/topo', { titulo: tema.nome }) %>
 <a href="/temas">← Voltar aos temas</a>
 <h1 class="h3 my-3"><%= tema.nome %></h1>
 
 <form class="card card-body mb-4" method="POST" action="/anotacoes/tema/<%= tema.id %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <input class="form-control mb-2" name="titulo" placeholder="Título" maxlength="150" required>
-  <textarea class="form-control mb-2" name="conteudo" rows="6" maxlength="10000"></textarea>
-  <button class="btn btn-primary align-self-start">Salvar</button>
+  <textarea class="form-control mb-2" name="conteudo" rows="6" maxlength="10000" placeholder="Escreva aqui. Aceita Markdown: # título, **negrito**, - lista, `código`"></textarea>
+  <button class="btn btn-primary align-self-start">Salvar anotação</button>
 </form>
 
 <% if (!anotacoes.length) { %>
-  <p class="text-muted">Nenhuma anotação ainda.</p>
+  <p class="text-muted">Nenhuma anotação neste tema ainda.</p>
 <% } %>
 <div class="list-group">
   <% anotacoes.forEach((a) => { %>
-    <a class="list-group-item list-group-item-action d-flex justify-content-between"
-       href="/anotacoes/<%= a.id %>">
+    <a class="list-group-item list-group-item-action d-flex justify-content-between gap-3" href="/anotacoes/<%= a.id %>">
       <span><%= a.titulo %></span>
-      <small class="text-muted"><%= a.atualizado_em.toLocaleString('pt-BR') %></small>
+      <small class="text-muted text-nowrap"><%= a.atualizado_em.toLocaleString('pt-BR') %></small>
     </a>
   <% }) %>
 </div>

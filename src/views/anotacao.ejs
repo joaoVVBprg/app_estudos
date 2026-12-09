@@ -1,32 +1,32 @@
-<%- include('partials/topo') %>
-<a href="/anotacoes/tema/<%= anotacao.tema_id %>">← Voltar</a>
-<form
-  class="card card-body my-3"
-  method="POST"
-  action="/anotacoes/<%= anotacao.id %>"
->
-  <input
-    class="form-control mb-2"
-    name="titulo"
-    value="<%= anotacao.titulo %>"
-    maxlength="150"
-    required
-  />
-  <textarea
-    class="form-control mb-2"
-    name="conteudo"
-    rows="15"
-    maxlength="10000"
-  >
-<%= anotacao.conteudo %></textarea
-  >
-  <button class="btn btn-primary align-self-start">Salvar alterações</button>
-</form>
-<form
-  method="POST"
-  action="/anotacoes/<%= anotacao.id %>/excluir"
-  onsubmit="return confirm('Excluir esta anotação?');"
->
-  <button class="btn btn-outline-danger">Excluir</button>
-</form>
+<%- include('partials/topo', { titulo: anotacao.titulo }) %>
+<a href="/anotacoes/tema/<%= anotacao.tema_id %>">← <%= anotacao.tema_nome %></a>
+
+<% if (editando) { %>
+  <form class="card card-body my-3" method="POST" action="/anotacoes/<%= anotacao.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input class="form-control mb-2" name="titulo" value="<%= anotacao.titulo %>" maxlength="150" required>
+    <textarea class="form-control mb-2" name="conteudo" rows="18" maxlength="10000"><%= anotacao.conteudo %></textarea>
+    <p class="small text-muted mb-2">Markdown: <code># Título</code> · <code>**negrito**</code> · <code>*itálico*</code> · <code>- lista</code> · <code>1. lista numerada</code> · <code>`código`</code> · <code>[texto](https://link)</code></p>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">Salvar alterações</button>
+      <a class="btn btn-outline-secondary" href="/anotacoes/<%= anotacao.id %>">Cancelar</a>
+    </div>
+  </form>
+<% } else { %>
+  <article class="card my-3">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+        <h1 class="h3 mb-0"><%= anotacao.titulo %></h1>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-primary" href="/anotacoes/<%= anotacao.id %>?editar=1">Editar</a>
+          <form method="POST" action="/anotacoes/<%= anotacao.id %>/excluir" data-confirmar="Excluir esta anotação?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-sm btn-outline-danger">Excluir</button>
+          </form>
+        </div>
+      </div>
+      <div class="nota"><%- html %></div>
+    </div>
+  </article>
+<% } %>
 <%- include('partials/rodape') %>

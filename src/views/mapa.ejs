@@ -1,19 +1,27 @@
-<%- include('partials/topo') %>
-<a href="/temas">← Voltar aos temas</a>
-<h1 class="h3 my-3">Mapa mental: <%= tema.nome %></h1>
-
-<div class="d-flex gap-2 mb-2">
-  <button class="btn btn-primary" id="novo">Novo nó</button>
-  <button class="btn btn-secondary" id="renomear">Renomear</button>
-  <button class="btn btn-outline-danger" id="excluir">Excluir</button>
+<%- include('partials/topo', { titulo: 'Mapa · ' + tema.nome, largo: true }) %>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <a href="/temas" class="btn btn-sm btn-outline-secondary">← Temas</a>
+  <h1 class="h4 mb-0">Mapa mental: <%= tema.nome %></h1>
 </div>
-<p class="small text-muted">
-  Clique em um nó para selecionar e arraste para mover. Clique no fundo para
-  desmarcar.
-</p>
 
-<div class="bg-white border rounded overflow-auto" style="height: 70vh">
-  <svg id="mapa" data-tema="<%= tema.id %>" width="2000" height="1600"></svg>
+<div class="card mb-2">
+  <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
+    <button class="btn btn-sm btn-primary" id="novo">Novo nó</button>
+    <button class="btn btn-sm btn-secondary" id="renomear">Renomear</button>
+    <button class="btn btn-sm btn-outline-danger" id="excluir">Excluir</button>
+    <span class="vr"></span>
+    <span class="small text-muted">Cor:</span>
+    <div class="cores" id="cores"></div>
+    <span class="vr"></span>
+    <button class="btn btn-sm btn-outline-secondary" id="zoom-menos" aria-label="Diminuir">−</button>
+    <button class="btn btn-sm btn-outline-secondary" id="zoom-mais" aria-label="Aumentar">+</button>
+    <button class="btn btn-sm btn-outline-secondary" id="ajustar">Ajustar à tela</button>
+  </div>
+</div>
+<p class="small text-muted mb-2">Clique em um nó para selecionar · arraste para mover · clique duas vezes para renomear · arraste o fundo para navegar · role o mouse para dar zoom.</p>
+
+<div class="mapa-area">
+  <svg id="mapa" data-tema="<%= tema.id %>"></svg>
 </div>
 
 <script src="/js/mapa.js"></script>

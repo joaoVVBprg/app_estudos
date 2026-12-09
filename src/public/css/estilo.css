@@ -1,0 +1,259 @@
+/* ---------- Paleta e tema claro/escuro ---------- */
+:root {
+  --acento: #4f46e5;
+  --raio: 14px;
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color-rgb: 67, 56, 202;
+}
+
+[data-bs-theme="light"] {
+  --fundo: #f4f5fa;
+  --superficie: #ffffff;
+  --borda: #e3e5ef;
+  --suave: #6b7080;
+}
+
+[data-bs-theme="dark"] {
+  --acento: #818cf8;
+  --fundo: #101218;
+  --superficie: #181b23;
+  --borda: #2a2e3a;
+  --suave: #9aa0b4;
+  --bs-link-color-rgb: 129, 140, 248;
+  --bs-link-hover-color-rgb: 165, 180, 252;
+}
+
+body {
+  background: var(--fundo);
+  min-height: 100vh;
+}
+
+/* ---------- Barra superior ---------- */
+.topo {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.marca:hover {
+  color: var(--bs-body-color);
+}
+
+.marca-ponto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #14b8a6);
+}
+
+.busca {
+  width: min(260px, 38vw);
+}
+
+/* ---------- Cartões, botões e listas ---------- */
+.card {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.btn {
+  border-radius: 10px;
+}
+
+.btn-primary {
+  --bs-btn-bg: #4f46e5;
+  --bs-btn-border-color: #4f46e5;
+  --bs-btn-hover-bg: #4338ca;
+  --bs-btn-hover-border-color: #4338ca;
+  --bs-btn-active-bg: #3730a3;
+  --bs-btn-active-border-color: #3730a3;
+  --bs-btn-disabled-bg: #4f46e5;
+  --bs-btn-disabled-border-color: #4f46e5;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--acento);
+  --bs-btn-border-color: var(--acento);
+  --bs-btn-hover-bg: #4f46e5;
+  --bs-btn-hover-border-color: #4f46e5;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #4338ca;
+  --bs-btn-active-border-color: #4338ca;
+  --bs-btn-active-color: #fff;
+}
+
+.list-group {
+  --bs-list-group-bg: var(--superficie);
+  --bs-list-group-border-color: var(--borda);
+  --bs-list-group-border-radius: var(--raio);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.2);
+}
+
+summary {
+  cursor: pointer;
+}
+
+/* ---------- Telas de login e cadastro ---------- */
+.auth-card {
+  max-width: 400px;
+  margin-top: 4vh;
+}
+
+/* ---------- Início ---------- */
+.numero {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--acento);
+}
+
+/* ---------- Árvore de temas ---------- */
+.arvore-filhos {
+  margin-left: 0.9rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--borda);
+}
+
+/* ---------- Anotação em Markdown ---------- */
+.nota {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.nota h1,
+.nota h2,
+.nota h3 {
+  margin-top: 1.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.nota pre {
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  overflow: auto;
+}
+
+.nota code {
+  background: var(--bs-tertiary-bg);
+  border-radius: 6px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+}
+
+.nota pre code {
+  background: none;
+  padding: 0;
+}
+
+.nota blockquote {
+  border-left: 4px solid var(--acento);
+  margin-left: 0;
+  padding-left: 1rem;
+  color: var(--suave);
+}
+
+.nota table {
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+.nota th,
+.nota td {
+  border: 1px solid var(--borda);
+  padding: 0.4rem 0.75rem;
+}
+
+.nota th {
+  background: var(--bs-tertiary-bg);
+}
+
+/* ---------- Mapa mental ---------- */
+.mapa-area {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  height: calc(100vh - 270px);
+  min-height: 420px;
+  overflow: hidden;
+}
+
+#mapa {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  background-image: radial-gradient(var(--borda) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+#mapa.arrastando {
+  cursor: grabbing;
+}
+
+#mapa text {
+  font-size: 14px;
+  pointer-events: none;
+}
+
+#mapa .ligacao {
+  stroke: var(--suave);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+#mapa .no-mapa {
+  cursor: move;
+}
+
+#mapa .no-mapa rect {
+  stroke: var(--suave);
+  stroke-width: 1;
+}
+
+#mapa .no-mapa.selecionado rect {
+  stroke: var(--acento);
+  stroke-width: 4;
+}
+
+.cores {
+  display: flex;
+  gap: 6px;
+}
+
+.cor-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--borda);
+  padding: 0;
+  cursor: pointer;
+}
+
+.cor-btn:hover,
+.cor-btn:focus-visible {
+  border-color: var(--acento);
+  outline: none;
+}

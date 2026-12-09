@@ -1,70 +1,99 @@
-const express = require("express");
-const bcrypt = require("bcryptjs");
-const db = require("../db");
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const rateLimit = require('express-rate-limit');
+const db = require('../db');
 
 const router = express.Router();
 
-router.get("/cadastro", (req, res) => res.render("cadastro", { erro: null }));
-router.get("/login", (req, res) => res.render("login", { erro: null }));
+// Hash usado só para gastar o mesmo tempo quando o e-mail não existe
+const HASH_FALSO = bcrypt.hashSync('senha-falsa-para-igualar-o-tempo', 10);
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-router.post("/cadastro", async (req, res) => {
-  const { nome, email, senha } = req.body;
+// Só conta tentativas que falharam: 10 a cada 15 minutos por IP
+const limiteLogin = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) =>
+    res.status(429).render('login', { erro: 'Muitas tentativas. Aguarde 15 minutos e tente de novo.' }),
+});
 
-  if (!nome || !email || !senha || senha.length < 8) {
-    return res
-      .status(400)
-      .render("cadastro", { erro: "Preencha tudo (senha com 8+ caracteres)" });
+const limiteCadastro = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) =>
+    res.status(429).render('cadastro', { erro: 'Muitos cadastros deste endereço. Tente mais tarde.' }),
+});
+
+router.get('/cadastro', (req, res) => {
+  if (req.session.usuario) return res.redirect('/');
+  res.render('cadastro', { erro: null });
+});
+
+router.get('/login', (req, res) => {
+  if (req.session.usuario) return res.redirect('/');
+  res.render('login', { erro: null });
+});
+
+router.post('/cadastro', limiteCadastro, async (req, res) => {
+  const nome = String(req.body.nome || '').trim().slice(0, 100);
+  const email = String(req.body.email || '').trim().toLowerCase().slice(0, 150);
+  const senha = String(req.body.senha || '');
+
+  if (!nome || !EMAIL_VALIDO.test(email)) {
+    return res.status(400).render('cadastro', { erro: 'Informe um nome e um e-mail válidos.' });
+  }
+  if (senha.length < 8 || senha.length > 72) {
+    return res.status(400).render('cadastro', { erro: 'A senha precisa ter de 8 a 72 caracteres.' });
   }
 
   try {
     const hash = await bcrypt.hash(senha, 10);
     await db.execute(
-      "INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)",
-      [nome, email, hash],
+      'INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)',
+      [nome, email, hash]
     );
-    res.redirect("/login");
+    res.redirect('/login');
   } catch (erro) {
-    if (erro.code === "ER_DUP_ENTRY") {
-      return res
-        .status(409)
-        .render("cadastro", { erro: "E-mail já cadastrado" });
+    if (erro.code === 'ER_DUP_ENTRY') {
+      return res.status(409).render('cadastro', { erro: 'Este e-mail já está cadastrado.' });
     }
-    console.error(erro);
-    res.status(500).send("Erro ao cadastrar");
+    throw erro;
   }
 });
 
-router.post("/login", async (req, res) => {
-  const { email, senha } = req.body;
+router.post('/login', limiteLogin, async (req, res, next) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const senha = String(req.body.senha || '');
 
-  try {
-    const [linhas] = await db.execute(
-      "SELECT * FROM usuarios WHERE email = ?",
-      [email || ""],
-    );
-    const usuario = linhas[0];
-    const confere =
-      usuario && (await bcrypt.compare(senha || "", usuario.senha_hash));
+  const [linhas] = await db.execute(
+    'SELECT id, nome, senha_hash FROM usuarios WHERE email = ?',
+    [email]
+  );
+  const usuario = linhas[0];
+  const confere = await bcrypt.compare(senha, usuario ? usuario.senha_hash : HASH_FALSO);
 
-    if (!confere) {
-      return res
-        .status(401)
-        .render("login", { erro: "E-mail ou senha inválidos" });
-    }
-
-    req.session.regenerate((erro) => {
-      if (erro) return res.status(500).send("Erro ao entrar");
-      req.session.usuario = { id: usuario.id, nome: usuario.nome };
-      res.redirect("/");
-    });
-  } catch (erro) {
-    console.error(erro);
-    res.status(500).send("Erro ao entrar");
+  if (!usuario || !confere) {
+    return res.status(401).render('login', { erro: 'E-mail ou senha inválidos.' });
   }
+
+  // Sessão nova a cada login evita reaproveitar uma sessão antiga
+  req.session.regenerate((erro) => {
+    if (erro) return next(erro);
+    req.session.usuario = { id: usuario.id, nome: usuario.nome };
+    req.session.save((erroSalvar) => (erroSalvar ? next(erroSalvar) : res.redirect('/')));
+  });
 });
 
-router.post("/logout", (req, res) => {
-  req.session.destroy(() => res.redirect("/login"));
+router.post('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('estudos.sid');
+    res.redirect('/login');
+  });
 });
 
 module.exports = router;

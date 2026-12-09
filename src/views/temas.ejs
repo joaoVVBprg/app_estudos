@@ -1,8 +1,14 @@
-<%- include('partials/topo') %>
+<%- include('partials/topo', { titulo: 'Temas' }) %>
 <h1 class="h3 mb-3">Meus temas</h1>
+
 <form class="input-group mb-4" method="POST" action="/temas">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <input class="form-control" name="nome" placeholder="Novo tema" maxlength="100" required>
   <button class="btn btn-primary">Criar</button>
 </form>
+
+<% if (!arvore.length) { %>
+  <p class="text-muted">Você ainda não tem temas. Crie o primeiro acima.</p>
+<% } %>
 <%- include('partials/arvore', { temas: arvore }) %>
 <%- include('partials/rodape') %>
