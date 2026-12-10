@@ -286,3 +286,87 @@ summary {
 .ms-n3 {
   margin-left: -1rem;
 }
+
+/* ---------- Matérias ---------- */
+.mat-4f46e5 { --mat: #4f46e5; }
+.mat-0f766e { --mat: #0f766e; }
+.mat-b45309 { --mat: #b45309; }
+.mat-be123c { --mat: #be123c; }
+.mat-7c3aed { --mat: #7c3aed; }
+.mat-0369a1 { --mat: #0369a1; }
+.mat-15803d { --mat: #15803d; }
+.mat-64748b { --mat: #64748b; }
+
+.materia-cab {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-left: 6px solid var(--mat, var(--acento));
+  border-radius: var(--raio);
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.etiqueta-materia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+}
+
+.etiqueta-materia::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mat, var(--acento));
+}
+
+.paleta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.paleta-item {
+  position: relative;
+  cursor: pointer;
+}
+
+.paleta-item input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatch {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--mat);
+}
+
+.paleta-item input:checked + .swatch,
+.paleta-item input:focus-visible + .swatch {
+  outline: 2px solid var(--bs-body-color);
+  outline-offset: 2px;
+}
+
+/* ---------- Fechar e abrir ---------- */
+.btn-recolher {
+  border: 0;
+  background: none;
+  padding: 0 0.3rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.btn-recolher:hover,
+.btn-recolher:focus-visible {
+  color: var(--acento);
+  outline: none;
+}

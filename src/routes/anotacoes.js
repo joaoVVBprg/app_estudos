@@ -69,7 +69,12 @@ router.get('/tema/:temaId', async (req, res) => {
   const opcoes = achatar(montarArvore(temas)).filter((t) => t.id !== tema.id && !jaVinculados.has(t.id));
 
   res.render('anotacoes', {
-    tema: { ...tema, caminho: porId.get(tema.id).caminho },
+    tema: {
+      ...tema,
+      caminho: porId.get(tema.id).caminho,
+      materia_nome: porId.get(tema.id).materia_nome,
+      materia_cor: porId.get(tema.id).materia_cor,
+    },
     anotacoes,
     anexados,
     anexadoEm: anexadoEm.get(tema.id) || [],

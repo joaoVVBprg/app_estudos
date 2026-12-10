@@ -2,12 +2,21 @@
   <% temas.forEach((tema) => {
        const anexados = (locals.anexos && anexos.get(tema.id)) || [];
        const jaIds = anexados.map((a) => a.id);
-       const opcoesVinculo = lista.filter((o) => o.id !== tema.id && !jaIds.includes(o.id)); %>
+       const opcoesVinculo = lista.filter((o) => o.id !== tema.id && !jaIds.includes(o.id));
+       const temFilhos = tema.filhos.length > 0;
+       const principal = !tema.tema_pai_id; %>
     <li class="mb-2">
       <div class="card">
         <div class="card-body py-2">
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <strong class="me-auto"><%= tema.nome %></strong>
+            <% if (temFilhos) { %>
+              <button type="button" class="btn-recolher" data-alvo="f<%= tema.id %>" aria-expanded="true" aria-label="Fechar ou abrir os subtemas de <%= tema.nome %>">▾</button>
+            <% } %>
+            <strong><%= tema.nome %></strong>
+            <% if (temFilhos) { %>
+              <span class="small text-muted"><%= tema.descendentes.length %> <%= tema.descendentes.length === 1 ? 'subtema' : 'subtemas' %></span>
+            <% } %>
+            <span class="me-auto"></span>
             <a class="btn btn-sm btn-outline-primary" href="/anotacoes/tema/<%= tema.id %>">Anotações</a>
             <a class="btn btn-sm btn-outline-success" href="/mapa/<%= tema.id %>">Mapa mental</a>
             <form method="POST" action="/temas/<%= tema.id %>/excluir" data-confirmar="Excluir o tema e tudo que existe dentro dele?">
@@ -27,7 +36,7 @@
           <details class="mt-2">
             <summary class="small text-muted">Editar, mover, vincular ou adicionar subtema</summary>
 
-            <form class="input-group input-group-sm mt-2" method="POST" action="/temas">
+            <form class="input-group input-group-sm mt-2" method="POST" action="/temas" data-abre="f<%= tema.id %>">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="tema_pai_id" value="<%= tema.id %>">
               <input class="form-control" name="nome" placeholder="Novo subtema" maxlength="100" required>
@@ -40,13 +49,26 @@
               <button class="btn btn-secondary">Renomear</button>
             </form>
 
+            <% if (principal && locals.materias) { %>
+              <form class="input-group input-group-sm mt-2" method="POST" action="/temas/<%= tema.id %>/materia">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <select class="form-select" name="materia_id" aria-label="Matéria do tema">
+                  <option value="">(Sem matéria)</option>
+                  <% materias.forEach((m) => { %>
+                    <option value="<%= m.id %>" <%= m.id === tema.materia_id ? 'selected' : '' %>><%= m.nome %></option>
+                  <% }) %>
+                </select>
+                <button class="btn btn-secondary">Definir matéria</button>
+              </form>
+            <% } %>
+
             <form class="input-group input-group-sm mt-2" method="POST" action="/temas/<%= tema.id %>/mover">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <select class="form-select" name="tema_pai_id" aria-label="Mover para">
                 <option value="">(Tema principal)</option>
                 <% lista.forEach((opcao) => {
                      if (opcao.id === tema.id || tema.descendentes.includes(opcao.id)) return; %>
-                  <option value="<%= opcao.id %>" <%= opcao.id === tema.tema_pai_id ? 'selected' : '' %>><%= '— '.repeat(opcao.nivel) + opcao.nome %></option>
+                  <option value="<%= opcao.id %>" <%= opcao.id === tema.tema_pai_id ? 'selected' : '' %>><%= opcao.rotulo %></option>
                 <% }) %>
               </select>
               <button class="btn btn-secondary">Mover</button>
@@ -57,7 +79,7 @@
               <select class="form-select" name="vinculado_id" aria-label="Vincular a outro tema" <%= opcoesVinculo.length ? '' : 'disabled' %> required>
                 <option value="">Vincular outro tema aqui...</option>
                 <% opcoesVinculo.forEach((opcao) => { %>
-                  <option value="<%= opcao.id %>"><%= '— '.repeat(opcao.nivel) + opcao.nome %></option>
+                  <option value="<%= opcao.id %>"><%= opcao.rotulo %></option>
                 <% }) %>
               </select>
               <button class="btn btn-secondary" <%= opcoesVinculo.length ? '' : 'disabled' %>>Vincular</button>
@@ -75,8 +97,8 @@
         </div>
       </div>
 
-      <% if (tema.filhos.length) { %>
-        <div class="arvore-filhos mt-2"><%- include('arvore', { temas: tema.filhos }) %></div>
+      <% if (temFilhos) { %>
+        <div class="arvore-filhos mt-2" id="f<%= tema.id %>"><%- include('arvore', { temas: tema.filhos }) %></div>
       <% } %>
     </li>
   <% }) %>

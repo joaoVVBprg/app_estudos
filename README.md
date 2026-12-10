@@ -14,7 +14,9 @@ Aplicação web para organizar estudos: **temas e subtemas**, **anotações em M
 ## Funcionalidades
 
 - Cadastro e login (senha com hash `bcrypt`, sessões guardadas no MySQL)
+- **Matérias** (nível acima dos temas) com cor própria: Matéria › Tema › Subtema. Excluir uma matéria não apaga os temas dela
 - Temas com subtemas em vários níveis; renomear, **mover** e excluir
+- **Fechar e abrir** matérias e temas, com "Fechar tudo" e "Abrir tudo"; o estado fica salvo no navegador
 - **Vínculos entre temas:** anexe um tema ou subtema dentro de outro, sem tirá-lo do lugar. O tema que recebe o anexo mostra o conteúdo e as anotações do vinculado, e o vinculado mostra onde está anexado
 - Anotações em **Markdown** (títulos, listas, tabelas, código, links), com HTML sanitizado
 - **Busca** em temas e anotações
@@ -67,9 +69,9 @@ src/
   db.js              conexão com o MySQL
   migrar.js          ajustes automáticos do banco ao iniciar
   middlewares/       login obrigatório e proteção CSRF
-  routes/            auth, início, temas, anotações, busca e mapa
+  routes/            auth, início, matérias, temas, anotações, busca e mapa
   utils/markdown.js  Markdown -> HTML seguro
-  utils/temas.js     árvore de temas, caminhos e vínculos
+  utils/temas.js     árvore de temas, matérias, caminhos e vínculos
   views/             telas EJS
   public/            CSS e JavaScript do navegador (inclui o mapa mental)
 database/

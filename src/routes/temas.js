@@ -1,11 +1,28 @@
 const express = require('express');
 const db = require('../db');
-const { montarArvore, achatar, carregarTemas, carregarVinculos } = require('../utils/temas');
+const {
+  montarArvore,
+  achatar,
+  carregarTemas,
+  carregarMaterias,
+  carregarVinculos,
+} = require('../utils/temas');
 
 const router = express.Router();
 const limpar = (texto) => String(texto || '').trim().slice(0, 100);
-const naoEncontrado = (res) =>
-  res.status(404).render('erro', { codigo: 404, mensagem: 'Tema não encontrado.' });
+const naoEncontrado = (res, mensagem = 'Tema não encontrado.') =>
+  res.status(404).render('erro', { codigo: 404, mensagem });
+
+// Confere se a matéria existe e é do usuário. Devolve o id, null (sem matéria) ou undefined (inválida).
+async function validarMateria(valor, usuarioId) {
+  const id = Number(valor) || null;
+  if (!id) return null;
+  const [linhas] = await db.execute(
+    'SELECT id FROM materias WHERE id = ? AND usuario_id = ?',
+    [id, usuarioId]
+  );
+  return linhas.length ? id : undefined;
+}
 
 // Depois de vincular/desvincular, volta para a tela de onde o pedido saiu
 function voltarPara(req, res) {
@@ -16,12 +33,17 @@ function voltarPara(req, res) {
 router.get('/', async (req, res) => {
   const usuarioId = req.session.usuario.id;
   const { temas, porId } = await carregarTemas(usuarioId);
+  const materias = await carregarMaterias(usuarioId);
   const { anexos } = await carregarVinculos(usuarioId, porId);
+
   const arvore = montarArvore(temas);
-  res.render('temas', { arvore, lista: achatar(arvore), anexos });
+  const grupos = materias.map((m) => ({ ...m, temas: arvore.filter((t) => t.materia_id === m.id) }));
+  const semMateria = arvore.filter((t) => !t.materia_id);
+
+  res.render('temas', { arvore, lista: achatar(arvore), anexos, materias, grupos, semMateria });
 });
 
-// Criar tema ou subtema
+// Criar tema ou subtema (só temas principais podem ter matéria)
 router.post('/', async (req, res) => {
   const usuarioId = req.session.usuario.id;
   const nome = limpar(req.body.nome);
@@ -29,17 +51,21 @@ router.post('/', async (req, res) => {
 
   if (!nome) return res.redirect('/temas');
 
+  let materiaId = null;
   if (paiId) {
     const [pai] = await db.execute(
       'SELECT id FROM temas WHERE id = ? AND usuario_id = ?',
       [paiId, usuarioId]
     );
     if (!pai.length) return naoEncontrado(res);
+  } else {
+    materiaId = await validarMateria(req.body.materia_id, usuarioId);
+    if (materiaId === undefined) return naoEncontrado(res, 'Matéria não encontrada.');
   }
 
   await db.execute(
-    'INSERT INTO temas (usuario_id, tema_pai_id, nome) VALUES (?, ?, ?)',
-    [usuarioId, paiId, nome]
+    'INSERT INTO temas (usuario_id, tema_pai_id, materia_id, nome) VALUES (?, ?, ?, ?)',
+    [usuarioId, paiId, materiaId, nome]
   );
   res.redirect('/temas');
 });
@@ -53,6 +79,32 @@ router.post('/:id/editar', async (req, res) => {
       [nome, req.params.id, req.session.usuario.id]
     );
   }
+  res.redirect('/temas');
+});
+
+// Definir a matéria de um tema principal (matéria vazia = "Sem matéria")
+router.post('/:id/materia', async (req, res) => {
+  const usuarioId = req.session.usuario.id;
+  const [temas] = await db.execute(
+    'SELECT id, tema_pai_id FROM temas WHERE id = ? AND usuario_id = ?',
+    [req.params.id, usuarioId]
+  );
+  if (!temas.length) return naoEncontrado(res);
+
+  if (temas[0].tema_pai_id) {
+    return res.status(400).render('erro', {
+      codigo: 400,
+      mensagem: 'Só temas principais pertencem a uma matéria. Os subtemas seguem a matéria do tema principal.',
+    });
+  }
+
+  const materiaId = await validarMateria(req.body.materia_id, usuarioId);
+  if (materiaId === undefined) return naoEncontrado(res, 'Matéria não encontrada.');
+
+  await db.execute(
+    'UPDATE temas SET materia_id = ? WHERE id = ? AND usuario_id = ?',
+    [materiaId, temas[0].id, usuarioId]
+  );
   res.redirect('/temas');
 });
 
@@ -88,10 +140,19 @@ router.post('/:id/mover', async (req, res) => {
     }
   }
 
-  await db.execute(
-    'UPDATE temas SET tema_pai_id = ? WHERE id = ? AND usuario_id = ?',
-    [novoPai, id, usuarioId]
-  );
+  if (novoPai) {
+    // Virou subtema: passa a seguir a matéria do tema principal onde entrou
+    await db.execute(
+      'UPDATE temas SET tema_pai_id = ?, materia_id = NULL WHERE id = ? AND usuario_id = ?',
+      [novoPai, id, usuarioId]
+    );
+  } else {
+    // Foi para a raiz: mantém a matéria que já tinha (subtemas ficam em "Sem matéria")
+    await db.execute(
+      'UPDATE temas SET tema_pai_id = NULL WHERE id = ? AND usuario_id = ?',
+      [id, usuarioId]
+    );
+  }
   res.redirect('/temas');
 });
 

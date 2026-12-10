@@ -1,0 +1,8 @@
+<div class="paleta" role="radiogroup" aria-label="Cor da matéria">
+  <% paletaMaterias.forEach((cor, i) => { %>
+    <label class="paleta-item" title="<%= cor %>">
+      <input type="radio" name="cor" value="<%= cor %>" <%= (locals.corAtual ? corAtual === cor : i === 0) ? 'checked' : '' %>>
+      <span class="swatch mat-<%= cor.slice(1) %>"></span>
+    </label>
+  <% }) %>
+</div>

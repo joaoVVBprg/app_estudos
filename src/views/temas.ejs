@@ -1,14 +1,96 @@
 <%- include('partials/topo', { titulo: 'Temas' }) %>
-<h1 class="h3 mb-3">Meus temas</h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 me-auto mb-0">Meus temas</h1>
+  <button type="button" class="btn btn-sm btn-outline-secondary" id="fechar-tudo">Fechar tudo</button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" id="abrir-tudo">Abrir tudo</button>
+</div>
 
-<form class="input-group mb-4" method="POST" action="/temas">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <input class="form-control" name="nome" placeholder="Novo tema" maxlength="100" required>
-  <button class="btn btn-primary">Criar</button>
-</form>
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <form class="card card-body h-100" method="POST" action="/materias">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="form-label small text-muted mb-1" for="nova-materia">Nova matéria</label>
+      <input class="form-control mb-2" id="nova-materia" name="nome" placeholder="Ex.: Matemática" maxlength="100" required>
+      <%- include('partials/paleta', { corAtual: null }) %>
+      <button class="btn btn-primary align-self-start mt-2">Criar matéria</button>
+    </form>
+  </div>
+  <div class="col-lg-6">
+    <form class="card card-body h-100" method="POST" action="/temas">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="form-label small text-muted mb-1" for="novo-tema">Novo tema</label>
+      <input class="form-control mb-2" id="novo-tema" name="nome" placeholder="Ex.: Derivadas" maxlength="100" required>
+      <select class="form-select mb-2" name="materia_id" aria-label="Matéria do novo tema">
+        <option value="">Sem matéria</option>
+        <% materias.forEach((m) => { %>
+          <option value="<%= m.id %>"><%= m.nome %></option>
+        <% }) %>
+      </select>
+      <button class="btn btn-primary align-self-start">Criar tema</button>
+    </form>
+  </div>
+</div>
 
-<% if (!arvore.length) { %>
-  <p class="text-muted">Você ainda não tem temas. Crie o primeiro acima.</p>
+<% if (!grupos.length && !semMateria.length) { %>
+  <p class="text-muted">Você ainda não tem matérias nem temas. Crie uma matéria ou um tema acima.</p>
 <% } %>
-<%- include('partials/arvore', { temas: arvore }) %>
+
+<% grupos.forEach((g) => { %>
+  <section class="mb-4">
+    <div class="materia-cab mat-<%= g.cor.slice(1) %>">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn-recolher" data-alvo="m<%= g.id %>" aria-expanded="true" aria-label="Fechar ou abrir a matéria <%= g.nome %>">▾</button>
+        <h2 class="h5 mb-0"><%= g.nome %></h2>
+        <span class="small text-muted me-auto"><%= g.temas.length %> <%= g.temas.length === 1 ? 'tema' : 'temas' %></span>
+      </div>
+
+      <details class="mt-2">
+        <summary class="small text-muted">Editar matéria ou adicionar tema</summary>
+
+        <form class="input-group input-group-sm mt-2" method="POST" action="/temas">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="materia_id" value="<%= g.id %>">
+          <input class="form-control" name="nome" placeholder="Novo tema nesta matéria" maxlength="100" required>
+          <button class="btn btn-primary">Adicionar tema</button>
+        </form>
+
+        <form class="mt-2" method="POST" action="/materias/<%= g.id %>/editar">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="input-group input-group-sm mb-2">
+            <input class="form-control" name="nome" value="<%= g.nome %>" maxlength="100" required>
+            <button class="btn btn-secondary">Salvar</button>
+          </div>
+          <%- include('partials/paleta', { corAtual: g.cor }) %>
+        </form>
+
+        <form class="mt-2" method="POST" action="/materias/<%= g.id %>/excluir"
+              data-confirmar="Excluir a matéria? Os temas dela não serão apagados: voltam para &quot;Sem matéria&quot;.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-sm btn-link text-danger p-0">Excluir matéria</button>
+        </form>
+      </details>
+    </div>
+
+    <div id="m<%= g.id %>">
+      <% if (!g.temas.length) { %>
+        <p class="small text-muted ms-1 mb-0">Nenhum tema nesta matéria ainda.</p>
+      <% } else { %>
+        <%- include('partials/arvore', { temas: g.temas }) %>
+      <% } %>
+    </div>
+  </section>
+<% }) %>
+
+<% if (semMateria.length) { %>
+  <section class="mb-4">
+    <div class="materia-cab mat-64748b">
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn-recolher" data-alvo="m0" aria-expanded="true" aria-label="Fechar ou abrir os temas sem matéria">▾</button>
+        <h2 class="h5 mb-0">Sem matéria</h2>
+        <span class="small text-muted"><%= semMateria.length %> <%= semMateria.length === 1 ? 'tema' : 'temas' %></span>
+      </div>
+    </div>
+    <div id="m0"><%- include('partials/arvore', { temas: semMateria }) %></div>
+  </section>
+<% } %>
 <%- include('partials/rodape') %>

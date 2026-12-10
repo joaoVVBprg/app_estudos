@@ -12,6 +12,8 @@ const exigirLogin = require('./middlewares/auth');
 const authRoutes = require('./routes/auth');
 const inicioRoutes = require('./routes/inicio');
 const temasRoutes = require('./routes/temas');
+const materiasRoutes = require('./routes/materias');
+const { PALETA_MATERIAS } = require('./utils/temas');
 const anotacoesRoutes = require('./routes/anotacoes');
 const mapaRoutes = require('./routes/mapa');
 const buscaRoutes = require('./routes/busca');
@@ -27,6 +29,7 @@ const app = express();
 // Atrás de um proxy (Render, Railway, Nginx...), informe quantos proxies existem: TRUST_PROXY=1
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
 
+app.locals.paletaMaterias = PALETA_MATERIAS;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -77,6 +80,7 @@ app.use(csrf);
 app.use(authRoutes);
 app.use(inicioRoutes);
 app.use('/temas', exigirLogin, temasRoutes);
+app.use('/materias', exigirLogin, materiasRoutes);
 app.use('/anotacoes', exigirLogin, anotacoesRoutes);
 app.use('/mapa', exigirLogin, mapaRoutes);
 app.use('/busca', exigirLogin, buscaRoutes);

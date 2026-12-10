@@ -1,6 +1,9 @@
 <%- include('partials/topo', { titulo: tema.nome }) %>
 <a href="/temas">← Voltar aos temas</a>
 <h1 class="h3 mt-3 mb-1"><%= tema.nome %></h1>
+<% if (tema.materia_nome) { %>
+  <span class="etiqueta-materia mat-<%= tema.materia_cor.slice(1) %> mb-1"><%= tema.materia_nome %></span>
+<% } %>
 <% if (tema.caminho !== tema.nome) { %>
   <p class="small text-muted mb-3"><%= tema.caminho %></p>
 <% } else { %>
@@ -72,7 +75,7 @@
           <select class="form-select" name="vinculado_id" aria-label="Vincular a outro tema" <%= opcoes.length ? '' : 'disabled' %> required>
             <option value="">Vincular outro tema...</option>
             <% opcoes.forEach((o) => { %>
-              <option value="<%= o.id %>"><%= '— '.repeat(o.nivel) + o.nome %></option>
+              <option value="<%= o.id %>"><%= o.rotulo %></option>
             <% }) %>
           </select>
           <button class="btn btn-primary" <%= opcoes.length ? '' : 'disabled' %>>Vincular</button>

@@ -6,13 +6,26 @@ CREATE TABLE usuarios (
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Matérias: nível acima dos temas. Ao excluir uma matéria, os temas dela são mantidos (materia_id fica nulo).
+CREATE TABLE materias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NOT NULL,
+  nome VARCHAR(100) NOT NULL,
+  cor VARCHAR(7) NOT NULL DEFAULT '#4f46e5',
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+-- materia_id só é usado nos temas principais; subtemas seguem a matéria do tema principal.
 CREATE TABLE temas (
   id INT AUTO_INCREMENT PRIMARY KEY,
   usuario_id INT NOT NULL,
   tema_pai_id INT NULL,
+  materia_id INT NULL,
   nome VARCHAR(100) NOT NULL,
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-  FOREIGN KEY (tema_pai_id) REFERENCES temas(id) ON DELETE CASCADE
+  FOREIGN KEY (tema_pai_id) REFERENCES temas(id) ON DELETE CASCADE,
+  FOREIGN KEY (materia_id) REFERENCES materias(id) ON DELETE SET NULL
 );
 
 CREATE TABLE anotacoes (
