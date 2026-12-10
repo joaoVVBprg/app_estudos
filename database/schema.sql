@@ -36,4 +36,15 @@ CREATE TABLE nos_mapa (
   FOREIGN KEY (no_pai_id) REFERENCES nos_mapa(id) ON DELETE CASCADE
 );
 
+-- Vínculos: o tema "tema_id" mostra o tema "vinculado_id" como anexo, sem tirá-lo do lugar
+CREATE TABLE temas_vinculos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tema_id INT NOT NULL,
+  vinculado_id INT NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY vinculo_unico (tema_id, vinculado_id),
+  FOREIGN KEY (tema_id) REFERENCES temas(id) ON DELETE CASCADE,
+  FOREIGN KEY (vinculado_id) REFERENCES temas(id) ON DELETE CASCADE
+);
+
 -- A tabela de sessões ("sessions") é criada sozinha pelo servidor.

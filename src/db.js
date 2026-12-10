@@ -1,4 +1,4 @@
-const mysql = require("mysql2/promise");
+const mysql = require('mysql2/promise');
 
 module.exports = mysql.createPool({
   host: process.env.DB_HOST,
@@ -9,5 +9,5 @@ module.exports = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   // Só em desenvolvimento, com o MySQL local: permite pedir a chave pública na autenticação
-  allowPublicKeyRetrieval: process.env.NODE_ENV !== "production",
+  allowPublicKeyRetrieval: process.env.NODE_ENV !== 'production',
 });

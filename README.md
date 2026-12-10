@@ -15,6 +15,7 @@ Aplicação web para organizar estudos: **temas e subtemas**, **anotações em M
 
 - Cadastro e login (senha com hash `bcrypt`, sessões guardadas no MySQL)
 - Temas com subtemas em vários níveis; renomear, **mover** e excluir
+- **Vínculos entre temas:** anexe um tema ou subtema dentro de outro, sem tirá-lo do lugar. O tema que recebe o anexo mostra o conteúdo e as anotações do vinculado, e o vinculado mostra onde está anexado
 - Anotações em **Markdown** (títulos, listas, tabelas, código, links), com HTML sanitizado
 - **Busca** em temas e anotações
 - **Mapa mental** por tema: criar, mover, renomear, excluir e **colorir** nós; **zoom** e navegação pela tela
@@ -68,6 +69,7 @@ src/
   middlewares/       login obrigatório e proteção CSRF
   routes/            auth, início, temas, anotações, busca e mapa
   utils/markdown.js  Markdown -> HTML seguro
+  utils/temas.js     árvore de temas, caminhos e vínculos
   views/             telas EJS
   public/            CSS e JavaScript do navegador (inclui o mapa mental)
 database/
@@ -92,6 +94,7 @@ database/
 
 ## Ideias futuras
 
+- Vincular também anotações específicas (hoje o vínculo é entre temas)
 - Arrastar temas para reorganizar
 - Exportar anotações para PDF
 - Tags e anotações favoritas

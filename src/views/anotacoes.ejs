@@ -1,23 +1,102 @@
 <%- include('partials/topo', { titulo: tema.nome }) %>
 <a href="/temas">← Voltar aos temas</a>
-<h1 class="h3 my-3"><%= tema.nome %></h1>
-
-<form class="card card-body mb-4" method="POST" action="/anotacoes/tema/<%= tema.id %>">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <input class="form-control mb-2" name="titulo" placeholder="Título" maxlength="150" required>
-  <textarea class="form-control mb-2" name="conteudo" rows="6" maxlength="10000" placeholder="Escreva aqui. Aceita Markdown: # título, **negrito**, - lista, `código`"></textarea>
-  <button class="btn btn-primary align-self-start">Salvar anotação</button>
-</form>
-
-<% if (!anotacoes.length) { %>
-  <p class="text-muted">Nenhuma anotação neste tema ainda.</p>
+<h1 class="h3 mt-3 mb-1"><%= tema.nome %></h1>
+<% if (tema.caminho !== tema.nome) { %>
+  <p class="small text-muted mb-3"><%= tema.caminho %></p>
+<% } else { %>
+  <div class="mb-3"></div>
 <% } %>
-<div class="list-group">
-  <% anotacoes.forEach((a) => { %>
-    <a class="list-group-item list-group-item-action d-flex justify-content-between gap-3" href="/anotacoes/<%= a.id %>">
-      <span><%= a.titulo %></span>
-      <small class="text-muted text-nowrap"><%= a.atualizado_em.toLocaleString('pt-BR') %></small>
-    </a>
-  <% }) %>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form class="card card-body mb-4" method="POST" action="/anotacoes/tema/<%= tema.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input class="form-control mb-2" name="titulo" placeholder="Título" maxlength="150" required>
+      <textarea class="form-control mb-2" name="conteudo" rows="6" maxlength="10000" placeholder="Escreva aqui. Aceita Markdown: # título, **negrito**, - lista, `código`"></textarea>
+      <button class="btn btn-primary align-self-start">Salvar anotação</button>
+    </form>
+
+    <% if (!anotacoes.length) { %>
+      <p class="text-muted">Nenhuma anotação neste tema ainda.</p>
+    <% } %>
+    <div class="list-group">
+      <% anotacoes.forEach((a) => { %>
+        <a class="list-group-item list-group-item-action d-flex justify-content-between gap-3" href="/anotacoes/<%= a.id %>">
+          <span><%= a.titulo %></span>
+          <small class="text-muted text-nowrap"><%= a.atualizado_em.toLocaleString('pt-BR') %></small>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+
+  <aside class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6 mb-3">🔗 Temas vinculados</h2>
+
+        <% if (!anexados.length) { %>
+          <p class="small text-muted">Nenhum tema anexado aqui ainda. Use o seletor abaixo para trazer outro tema ou subtema para dentro deste.</p>
+        <% } %>
+
+        <% anexados.forEach((a) => {
+             const notas = notasDosAnexados.get(a.id) || []; %>
+          <details class="vinculo mb-2">
+            <summary>
+              <span class="fw-semibold"><%= a.nome %></span>
+              <span class="badge text-bg-secondary ms-1"><%= a.total_anotacoes %></span>
+              <% if (a.caminho !== a.nome) { %><div class="small text-muted"><%= a.caminho %></div><% } %>
+            </summary>
+            <ul class="small ps-3 mb-2 mt-2">
+              <% notas.forEach((n) => { %>
+                <li><a href="/anotacoes/<%= n.id %>"><%= n.titulo %></a></li>
+              <% }) %>
+              <% if (!notas.length) { %><li class="text-muted list-unstyled ms-n3">Sem anotações ainda.</li><% } %>
+              <% if (a.total_anotacoes > notas.length) { %><li class="text-muted list-unstyled ms-n3">… e mais <%= a.total_anotacoes - notas.length %></li><% } %>
+            </ul>
+            <div class="d-flex gap-2 align-items-center small">
+              <a class="btn btn-sm btn-outline-primary" href="/anotacoes/tema/<%= a.id %>">Abrir tema</a>
+              <a class="btn btn-sm btn-outline-success" href="/mapa/<%= a.id %>">Mapa</a>
+              <form class="ms-auto" method="POST" action="/temas/<%= tema.id %>/desvincular">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="vinculado_id" value="<%= a.id %>">
+                <input type="hidden" name="voltar" value="<%= tema.id %>">
+                <button class="btn btn-sm btn-link text-danger p-0">Desvincular</button>
+              </form>
+            </div>
+          </details>
+        <% }) %>
+
+        <form class="input-group input-group-sm mt-3" method="POST" action="/temas/<%= tema.id %>/vincular">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="voltar" value="<%= tema.id %>">
+          <select class="form-select" name="vinculado_id" aria-label="Vincular a outro tema" <%= opcoes.length ? '' : 'disabled' %> required>
+            <option value="">Vincular outro tema...</option>
+            <% opcoes.forEach((o) => { %>
+              <option value="<%= o.id %>"><%= '— '.repeat(o.nivel) + o.nome %></option>
+            <% }) %>
+          </select>
+          <button class="btn btn-primary" <%= opcoes.length ? '' : 'disabled' %>>Vincular</button>
+        </form>
+
+        <% if (anexadoEm.length) { %>
+          <hr>
+          <h3 class="h6 mb-2">Vinculado em</h3>
+          <ul class="list-unstyled small mb-0">
+            <% anexadoEm.forEach((o) => { %>
+              <li class="d-flex align-items-center gap-2 mb-1">
+                <a class="me-auto" href="/anotacoes/tema/<%= o.id %>" title="<%= o.caminho %>"><%= o.nome %></a>
+                <form method="POST" action="/temas/<%= o.id %>/desvincular">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="vinculado_id" value="<%= tema.id %>">
+                  <input type="hidden" name="voltar" value="<%= tema.id %>">
+                  <button class="btn btn-sm btn-link text-danger p-0">Desvincular</button>
+                </form>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  </aside>
 </div>
 <%- include('partials/rodape') %>

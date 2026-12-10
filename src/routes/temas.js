@@ -1,33 +1,24 @@
 const express = require('express');
 const db = require('../db');
+const { montarArvore, achatar, carregarTemas, carregarVinculos } = require('../utils/temas');
 
 const router = express.Router();
 const limpar = (texto) => String(texto || '').trim().slice(0, 100);
 const naoEncontrado = (res) =>
   res.status(404).render('erro', { codigo: 404, mensagem: 'Tema não encontrado.' });
 
-// Transforma a lista plana do banco em árvore e guarda os ids de todos os descendentes
-function montarArvore(temas, paiId = null) {
-  return temas
-    .filter((t) => t.tema_pai_id === paiId)
-    .map((t) => {
-      const filhos = montarArvore(temas, t.id);
-      return { ...t, filhos, descendentes: filhos.flatMap((f) => [f.id, ...f.descendentes]) };
-    });
-}
-
-// Lista plana em ordem de árvore, usada no seletor de "mover para"
-function achatar(arvore, nivel = 0) {
-  return arvore.flatMap((t) => [{ id: t.id, nome: t.nome, nivel }, ...achatar(t.filhos, nivel + 1)]);
+// Depois de vincular/desvincular, volta para a tela de onde o pedido saiu
+function voltarPara(req, res) {
+  const origem = Number(req.body.voltar);
+  res.redirect(origem ? `/anotacoes/tema/${origem}` : '/temas');
 }
 
 router.get('/', async (req, res) => {
-  const [temas] = await db.execute(
-    'SELECT * FROM temas WHERE usuario_id = ? ORDER BY nome',
-    [req.session.usuario.id]
-  );
+  const usuarioId = req.session.usuario.id;
+  const { temas, porId } = await carregarTemas(usuarioId);
+  const { anexos } = await carregarVinculos(usuarioId, porId);
   const arvore = montarArvore(temas);
-  res.render('temas', { arvore, lista: achatar(arvore) });
+  res.render('temas', { arvore, lista: achatar(arvore), anexos });
 });
 
 // Criar tema ou subtema
@@ -104,7 +95,50 @@ router.post('/:id/mover', async (req, res) => {
   res.redirect('/temas');
 });
 
-// Excluir (apaga subtemas, anotações e nós do mapa junto)
+// Vincular: anexa o tema "vinculado_id" dentro do tema :id, sem tirá-lo do lugar original
+router.post('/:id/vincular', async (req, res) => {
+  const usuarioId = req.session.usuario.id;
+  const origem = Number(req.params.id);
+  const destino = Number(req.body.vinculado_id);
+
+  const [donos] = await db.execute(
+    'SELECT id FROM temas WHERE usuario_id = ? AND id IN (?, ?)',
+    [usuarioId, origem, destino || 0]
+  );
+  const meus = new Set(donos.map((t) => t.id));
+  if (!meus.has(origem) || !meus.has(destino)) return naoEncontrado(res);
+
+  if (origem === destino) {
+    return res.status(400).render('erro', {
+      codigo: 400,
+      mensagem: 'Um tema não pode ser vinculado a ele mesmo.',
+    });
+  }
+
+  try {
+    await db.execute(
+      'INSERT INTO temas_vinculos (tema_id, vinculado_id) VALUES (?, ?)',
+      [origem, destino]
+    );
+  } catch (erro) {
+    // Vínculo repetido: nada a fazer
+    if (erro.code !== 'ER_DUP_ENTRY') throw erro;
+  }
+  voltarPara(req, res);
+});
+
+// Desvincular (não apaga nenhum dos dois temas)
+router.post('/:id/desvincular', async (req, res) => {
+  await db.execute(
+    `DELETE FROM temas_vinculos
+     WHERE tema_id = ? AND vinculado_id = ?
+       AND tema_id IN (SELECT id FROM temas WHERE usuario_id = ?)`,
+    [req.params.id, Number(req.body.vinculado_id) || 0, req.session.usuario.id]
+  );
+  voltarPara(req, res);
+});
+
+// Excluir (apaga subtemas, anotações, nós do mapa e vínculos junto)
 router.post('/:id/excluir', async (req, res) => {
   await db.execute(
     'DELETE FROM temas WHERE id = ? AND usuario_id = ?',

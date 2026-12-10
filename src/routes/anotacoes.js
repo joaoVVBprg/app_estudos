@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../db');
 const { renderizar } = require('../utils/markdown');
+const { montarArvore, achatar, carregarTemas, carregarVinculos } = require('../utils/temas');
 
 const router = express.Router();
 
@@ -31,16 +32,50 @@ async function buscarAnotacao(id, usuarioId) {
   return linhas[0];
 }
 
-// Listar anotações de um tema
+// Títulos das anotações mais recentes de cada tema vinculado (até 8 por tema)
+async function anotacoesDosVinculados(ids) {
+  if (!ids.length) return new Map();
+  const [linhas] = await db.execute(
+    `SELECT id, tema_id, titulo FROM anotacoes
+     WHERE tema_id IN (${ids.map(() => '?').join(', ')})
+     ORDER BY atualizado_em DESC, id DESC`,
+    ids
+  );
+  const porTema = new Map();
+  linhas.forEach((a) => {
+    if (!porTema.has(a.tema_id)) porTema.set(a.tema_id, []);
+    if (porTema.get(a.tema_id).length < 8) porTema.get(a.tema_id).push(a);
+  });
+  return porTema;
+}
+
+// Listar anotações de um tema (e os temas vinculados a ele)
 router.get('/tema/:temaId', async (req, res) => {
-  const tema = await buscarTema(req.params.temaId, req.session.usuario.id);
+  const usuarioId = req.session.usuario.id;
+  const tema = await buscarTema(req.params.temaId, usuarioId);
   if (!tema) return naoEncontrada(res, 'Tema não encontrado.');
 
   const [anotacoes] = await db.execute(
     'SELECT id, titulo, atualizado_em FROM anotacoes WHERE tema_id = ? ORDER BY atualizado_em DESC',
     [tema.id]
   );
-  res.render('anotacoes', { tema, anotacoes });
+
+  const { temas, porId } = await carregarTemas(usuarioId);
+  const { anexos, anexadoEm } = await carregarVinculos(usuarioId, porId);
+  const anexados = anexos.get(tema.id) || [];
+  const jaVinculados = new Set(anexados.map((t) => t.id));
+
+  // Opções do seletor: todos os temas, menos ele mesmo e os que já estão vinculados
+  const opcoes = achatar(montarArvore(temas)).filter((t) => t.id !== tema.id && !jaVinculados.has(t.id));
+
+  res.render('anotacoes', {
+    tema: { ...tema, caminho: porId.get(tema.id).caminho },
+    anotacoes,
+    anexados,
+    anexadoEm: anexadoEm.get(tema.id) || [],
+    notasDosAnexados: await anotacoesDosVinculados(anexados.map((t) => t.id)),
+    opcoes,
+  });
 });
 
 // Criar

@@ -257,3 +257,32 @@ summary {
   border-color: var(--acento);
   outline: none;
 }
+
+/* ---------- Vínculos entre temas ---------- */
+.chip-vinculo {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--bs-tertiary-bg);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.chip-vinculo:hover {
+  border-color: var(--acento);
+}
+
+.vinculo {
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+}
+
+.vinculo > summary {
+  list-style-position: outside;
+}
+
+.ms-n3 {
+  margin-left: -1rem;
+}

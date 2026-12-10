@@ -1,5 +1,8 @@
 <ul class="list-unstyled arvore">
-  <% temas.forEach((tema) => { %>
+  <% temas.forEach((tema) => {
+       const anexados = (locals.anexos && anexos.get(tema.id)) || [];
+       const jaIds = anexados.map((a) => a.id);
+       const opcoesVinculo = lista.filter((o) => o.id !== tema.id && !jaIds.includes(o.id)); %>
     <li class="mb-2">
       <div class="card">
         <div class="card-body py-2">
@@ -13,8 +16,16 @@
             </form>
           </div>
 
+          <% if (anexados.length) { %>
+            <div class="d-flex flex-wrap gap-1 mt-2">
+              <% anexados.forEach((a) => { %>
+                <a class="chip-vinculo" href="/anotacoes/tema/<%= a.id %>" title="<%= a.caminho %>">🔗 <%= a.nome %></a>
+              <% }) %>
+            </div>
+          <% } %>
+
           <details class="mt-2">
-            <summary class="small text-muted">Editar, mover ou adicionar subtema</summary>
+            <summary class="small text-muted">Editar, mover, vincular ou adicionar subtema</summary>
 
             <form class="input-group input-group-sm mt-2" method="POST" action="/temas">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -40,6 +51,26 @@
               </select>
               <button class="btn btn-secondary">Mover</button>
             </form>
+
+            <form class="input-group input-group-sm mt-2" method="POST" action="/temas/<%= tema.id %>/vincular">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <select class="form-select" name="vinculado_id" aria-label="Vincular a outro tema" <%= opcoesVinculo.length ? '' : 'disabled' %> required>
+                <option value="">Vincular outro tema aqui...</option>
+                <% opcoesVinculo.forEach((opcao) => { %>
+                  <option value="<%= opcao.id %>"><%= '— '.repeat(opcao.nivel) + opcao.nome %></option>
+                <% }) %>
+              </select>
+              <button class="btn btn-secondary" <%= opcoesVinculo.length ? '' : 'disabled' %>>Vincular</button>
+            </form>
+
+            <% anexados.forEach((a) => { %>
+              <form class="d-flex align-items-center gap-2 mt-1 small" method="POST" action="/temas/<%= tema.id %>/desvincular">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="vinculado_id" value="<%= a.id %>">
+                <span class="text-muted me-auto">🔗 <%= a.caminho %></span>
+                <button class="btn btn-sm btn-link text-danger p-0">Desvincular</button>
+              </form>
+            <% }) %>
           </details>
         </div>
       </div>
